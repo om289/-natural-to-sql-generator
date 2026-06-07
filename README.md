@@ -12,7 +12,7 @@ Convert natural language descriptions into accurate SQL queries, visualize schem
 
 ## 📌 Overview
 
-This studio translates plain-English business requests (e.g. *"Show me the top 5 customers by total spend"*) into syntactically valid SQL queries. It is powered by a **hybrid inference backend** supporting either a locally fine-tuned Mistral-7B model or cloud LLM APIs, integrated with an **in-memory SQL execution sandbox** that dynamically generates and seeds mock database tables to inspect query outputs instantly.
+This studio translates plain-english business requests (e.g. *"Show me the top 5 customers by total spend"*) into syntactically valid SQL queries. It is powered by a **hybrid inference backend** supporting either a locally fine-tuned Mistral-7B model or cloud LLM APIs, integrated with an **in-memory SQL execution sandbox** that dynamically generates and seeds mock database tables to inspect query outputs instantly.
 
 ```mermaid
 graph TD
