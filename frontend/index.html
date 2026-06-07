@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Query Generator Studio</title>
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <style>
+    /* ── Core Design Tokens ── */
+    :root {
+      --bg-gradient: radial-gradient(circle at top right, #111424, #08090f);
+      --bg: #08090f;
+      --surface: rgba(18, 22, 39, 0.7);
+      --surface-hover: rgba(26, 32, 57, 0.85);
+      --surface-solid: #121627;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(99, 102, 241, 0.4);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #475569;
+      
+      /* Harmonized Accents */
+      --primary: #6366f1; /* Indigo */
+      --primary-glow: rgba(99, 102, 241, 0.15);
+      --secondary: #a855f7; /* Purple */
+      --accent-gradient: linear-gradient(135deg, #6366f1, #a855f7);
+      
+      --success: #10b981; /* Emerald */
+      --success-glow: rgba(16, 185, 129, 0.1);
+      --warning: #f59e0b; /* Amber */
+      --warning-glow: rgba(245, 158, 11, 0.1);
+      --danger: #ef4444; /* Rose */
+      --danger-glow: rgba(239, 68, 68, 0.1);
+      
+      --font-sans: 'Outfit', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      
+      --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── Reset & Base Styles ── */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      background-image: var(--bg-gradient);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Glassmorphism Helper ── */
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    /* ── Layout Structure ── */
+    header {
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      background: var(--accent-gradient);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+    }
+
+    .logo-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.02);
+      transition: var(--transition);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+      box-shadow: 0 0 8px var(--warning);
+    }
+
+    .status-badge.connected .status-dot {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .status-badge.disconnected .status-dot {
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+    }
+
+    .api-settings {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-mini {
+      font-family: var(--font-sans);
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 12px;
+      outline: none;
+      width: 180px;
+      transition: var(--transition);
+    }
+
+    .input-mini:focus {
+      border-color: var(--primary);
+    }
+
+    /* ── Main App Container ── */
+    .app-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 280px 1fr 1fr;
+      gap: 0;
+      height: calc(100vh - 73px);
+    }
+
+    /* ── Sidebar: Schema Explorer & History ── */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: rgba(5, 6, 12, 0.5);
+      overflow: hidden;
+    }
+
+    .sidebar-section {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      height: 50%;
+      overflow: hidden;
+    }
+
+    .sidebar-section:first-child {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .explorer-tree {
+      flex: 1;
+      overflow-y: auto;
+      font-size: 13px;
+    }
+
+    .tree-table-item {
+      margin-bottom: 12px;
+    }
+
+    .tree-table-header {
+      font-weight: 600;
+      color: var(--text);
+      padding: 6px 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tree-table-header::before {
+      content: '📁';
+      font-size: 12px;
+    }
+
+    .tree-columns {
+      padding-left: 20px;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tree-column-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .tree-column-name {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tree-col-key {
+      font-size: 10px;
+      color: var(--warning);
+      font-weight: bold;
+    }
+
+    .tree-col-type {
+      color: var(--text-dim);
+      font-size: 10px;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .history-item:hover {
+      background: var(--surface-hover);
+      border-color: rgba(99, 102, 241, 0.3);
+    }
+
+    .history-q {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-sql {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--primary);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── Middle Panel: inputs ── */
+    .panel-input {
+      border-right: 1px solid var(--border);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+    }
+
+    .presets-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .preset-btn:hover, .preset-btn.active {
+      color: var(--text);
+      background: var(--primary-glow);
+      border-color: var(--primary);
+    }
+
+    .textarea-editor {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .textarea-editor:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 12px var(--primary-glow);
+    }
+
+    #schema-input {
+      min-height: 180px;
+    }
+
+    #question-input {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      min-height: 100px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(99, 102, 241, 0.35);
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(99, 102, 241, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      transform: none;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* ── Right Panel: Outputs ── */
+    .panel-output {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+      background: rgba(5, 6, 12, 0.2);
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      text-align: center;
+      color: var(--text-muted);
+      gap: 16px;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0.8;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .loading-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 20px;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-bottom-color: var(--secondary);
+      border-radius: 50%;
+      animation: spin 1s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .results-wrapper {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .block-card {
+      background: rgba(18, 22, 39, 0.5);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .block-header {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .block-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .block-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-icon:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--text-muted);
+    }
+
+    .btn-icon.success {
+      background: var(--success-glow);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: var(--success);
+    }
+
+    .code-display {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 18px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .text-display {
+      font-size: 13.5px;
+      line-height: 1.7;
+      padding: 18px;
+      color: var(--text-muted);
+    }
+
+    .meta-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .tag-blue { background: rgba(99, 102, 241, 0.1); border-color: rgba(99, 102, 241, 0.25); color: #818cf8; }
+    .tag-purple { background: rgba(168, 85, 247, 0.1); border-color: rgba(168, 85, 247, 0.25); color: #c084fc; }
+    .tag-green { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.25); color: #34d399; }
+    .tag-yellow { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.25); color: #fbbf24; }
+
+    /* ── SQL Execution Sandbox Output ── */
+    .sandbox-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .error-alert {
+      background: var(--danger-glow);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.5;
+      font-family: var(--font-mono);
+      word-break: break-all;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .sandbox-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .sandbox-table th {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      font-weight: 600;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sandbox-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+    }
+
+    .sandbox-table tr:hover td {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    /* ── SQL Syntax Coloring ── */
+    .kw { color: #818cf8; font-weight: 600; }
+    .fn { color: #c084fc; }
+    .str { color: #34d399; }
+    .num { color: #fb7185; }
+    .cmt { color: var(--text-dim); font-style: italic; }
+
+    /* ── Custom Scrollbars ── */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-dim);
+    }
+
+    /* ── Responsive Viewports ── */
+    @media (max-width: 1024px) {
+      .app-container {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .sidebar {
+        display: none; /* Hide sidebar on small viewports for ease */
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="glass">
+    <div class="logo-container">
+      <div class="logo-badge">🗄️</div>
+      <div class="logo-text">
+        <h1>SQL Query Generator</h1>
+        <p>Natural Language → SQL Studio</p>
+      </div>
+    </div>
+    
+    <div class="nav-actions">
+      <!-- Connection Indicator -->
+      <div class="status-badge disconnected" id="status-indicator">
+        <span class="status-dot"></span>
+        <span id="status-text">Disconnected</span>
+      </div>
+      
+      <!-- API Base Configuration -->
+      <div class="api-settings">
+        <span style="font-size:11px; color:var(--text-muted)">API:</span>
+        <input type="text" class="input-mini" id="api-base-input" value="http://127.0.0.1:8000" placeholder="http://127.0.0.1:8000" />
+      </div>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <!-- LEFT: Sidebar (Schema Visualizer & History) -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">
+          <span>Schema Explorer</span>
+          <span style="font-size: 9px; opacity:0.6; cursor:pointer;" onclick="parseSchemaTree()">🔄 Refresh</span>
+        </div>
+        <div class="explorer-tree" id="explorer-tree">
+          <p style="color:var(--text-dim); font-size:12px; font-style:italic; padding:8px;">No tables parsed. Fill in the schema panel to view.</p>
+        </div>
+      </div>
+      
+      <div class="sidebar-section">
+        <div class="sidebar-title">
+          <span>Recent Generations</span>
+          <span style="font-size: 9px; opacity:0.6; cursor:pointer;" onclick="clearHistory()">Clear</span>
+        </div>
+        <div class="history-list" id="history-list">
+          <p style="color:var(--text-dim); font-size:12px; font-style:italic; padding:8px;">No queries run yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MIDDLE: Input Workspace -->
+    <div class="panel-input">
+      <div>
+        <div class="section-header">
+          <h2 class="section-title">Database Schema</h2>
+          <div class="presets-group">
+            <button class="preset-btn active" data-preset="ecommerce">E-Commerce</button>
+            <button class="preset-btn" data-preset="hr">HR / Corporate</button>
+            <button class="preset-btn" data-preset="blog">Content Blog</button>
+            <button class="preset-btn" data-preset="custom">Custom (Clear)</button>
+          </div>
+        </div>
+        <textarea id="schema-input" class="textarea-editor" placeholder="CREATE TABLE customers (
+  id INT PRIMARY KEY,
+  name VARCHAR(100),
+  email VARCHAR(100)
+);"></textarea>
+      </div>
+
+      <div>
+        <div class="section-header">
+          <h2 class="section-title">Plain English Question</h2>
+        </div>
+        <textarea id="question-input" class="textarea-editor" style="font-family: var(--font-sans);" placeholder="Describe what data you want to retrieve in simple terms..."></textarea>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-primary" id="generate-btn" onclick="generateSQL()">
+          <span>⚡ Generate SQL Query</span>
+        </button>
+      </div>
+      
+      <div>
+        <div class="section-header" style="margin-top: 8px;">
+          <h2 class="section-title">Try Example Scenarios</h2>
+        </div>
+        <div class="history-list" id="example-list" style="max-height: 180px; overflow-y:auto;">
+          <!-- Loaded dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Outputs (SQL, Sandbox Table, Explanation) -->
+    <div class="panel-output">
+      
+      <!-- Empty State -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-state-icon">⚡</div>
+        <h3>Workspace Ready</h3>
+        <p style="font-size:13px; max-width: 260px; margin-top:4px;">Define a database schema, ask a question, and run generation to produce SQL queries.</p>
+      </div>
+
+      <!-- Loading State -->
+      <div class="loading-state" id="loading-state">
+        <div class="spinner"></div>
+        <h4 style="font-weight: 500;">AI Generator Working...</h4>
+        <p style="font-size:12px; color:var(--text-muted)">Generating query structures and formulating explanations.</p>
+      </div>
+
+      <!-- Results Container -->
+      <div class="results-wrapper" id="results-wrapper">
+        <h2 class="section-title">Generation Result</h2>
+        
+        <div class="meta-tags" id="meta-tags">
+          <!-- Filled dynamically -->
+        </div>
+
+        <!-- Generated SQL Card -->
+        <div class="block-card">
+          <div class="block-header">
+            <span class="block-title">📟 Generated SQL Code</span>
+            <div class="block-actions">
+              <button class="btn-icon" id="copy-btn" onclick="copySQL()">Copy Code</button>
+              <button class="btn-icon success" id="run-btn" onclick="executeSQL()">▶ Run Sandbox</button>
+            </div>
+          </div>
+          <pre class="code-display" id="sql-output"></pre>
+        </div>
+
+        <!-- Sandbox Runner Block -->
+        <div class="block-card" id="sandbox-card" style="display: none;">
+          <div class="block-header">
+            <span class="block-title">🔬 SQLite execution sandbox results</span>
+            <button class="btn-icon" id="toggle-sandbox-data-btn" onclick="toggleSandboxSeededData()">View Seed Data</button>
+          </div>
+          <div class="text-display sandbox-panel" id="sandbox-output">
+            <!-- Sandbox table or error -->
+          </div>
+        </div>
+
+        <!-- Seeded Data Inspection (Collapsible) -->
+        <div class="block-card" id="seeded-data-card" style="display: none;">
+          <div class="block-header">
+            <span class="block-title">🌱 Automatically Seeded Mock Data</span>
+            <span style="font-size: 10px; color: var(--text-dim);">First 5 rows shown</span>
+          </div>
+          <div class="text-display" id="seeded-data-output" style="max-height: 250px; overflow-y:auto; font-size:11px;">
+            <!-- Filled dynamically -->
+          </div>
+        </div>
+
+        <!-- Explanation Card -->
+        <div class="block-card">
+          <div class="block-header">
+            <span class="block-title">📝 Step-by-Step Logic Explanation</span>
+          </div>
+          <div class="text-display" id="explanation-output">
+            <!-- Filled dynamically -->
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── Configuration State ──
+    const SCHEMAS = {
+      ecommerce: `CREATE TABLE customers (
+  id INT PRIMARY KEY,
+  name VARCHAR(100),
+  email VARCHAR(100),
+  country VARCHAR(50),
+  created_at DATETIME
+);
+
+CREATE TABLE orders (
+  id INT PRIMARY KEY,
+  customer_id INT,
+  total FLOAT,
+  status VARCHAR(20),
+  created_at DATETIME
+);
+
+CREATE TABLE products (
+  id INT PRIMARY KEY,
+  name VARCHAR(100),
+  price FLOAT,
+  category VARCHAR(50),
+  stock INT
+);
+
+CREATE TABLE order_items (
+  id INT PRIMARY KEY,
+  order_id INT,
+  product_id INT,
+  qty INT,
+  unit_price FLOAT
+);`,
+
+      hr: `CREATE TABLE employees (
+  id INT PRIMARY KEY,
+  name VARCHAR(100),
+  department_id INT,
+  salary FLOAT,
+  hire_date DATE,
+  role VARCHAR(50)
+);
+
+CREATE TABLE departments (
+  id INT PRIMARY KEY,
+  name VARCHAR(100),
+  manager_id INT,
+  budget FLOAT,
+  location VARCHAR(50)
+);
+
+CREATE TABLE performance_reviews (
+  id INT PRIMARY KEY,
+  employee_id INT,
+  score FLOAT,
+  review_date DATE,
+  reviewer_id INT
+);`,
+
+      blog: `CREATE TABLE posts (
+  id INT PRIMARY KEY,
+  title VARCHAR(200),
+  content TEXT,
+  author_id INT,
+  published_at DATETIME,
+  views INT,
+  status VARCHAR(20)
+);
+
+CREATE TABLE authors (
+  id INT PRIMARY KEY,
+  name VARCHAR(100),
+  email VARCHAR(100),
+  bio TEXT
+);
+
+CREATE TABLE comments (
+  id INT PRIMARY KEY,
+  post_id INT,
+  author_name VARCHAR(100),
+  body TEXT,
+  created_at DATETIME
+);
+
+CREATE TABLE tags (
+  id INT PRIMARY KEY,
+  post_id INT,
+  tag VARCHAR(50)
+);`,
+
+      custom: ''
+    };
+
+    const EXAMPLES = {
+      ecommerce: [
+        { q: "Show me the top 5 customers by total spend", p: "ecommerce" },
+        { q: "Find all orders placed in the last 30 days with status 'pending'", p: "ecommerce" },
+        { q: "What is the average order value per country?", p: "ecommerce" },
+        { q: "Which products are low on stock (less than 10 units)?", p: "ecommerce" },
+      ],
+      hr: [
+        { q: "List all employees in the Engineering department earning above 80,000", p: "hr" },
+        { q: "Who is the highest paid employee in each department?", p: "hr" },
+        { q: "Find departments that haven't hired anyone in the past year", p: "hr" },
+        { q: "Show average performance score per department", p: "hr" },
+      ],
+      blog: [
+        { q: "Show the 10 most viewed posts published this year", p: "blog" },
+        { q: "Which authors have posts with the most comments?", p: "blog" },
+        { q: "Find all posts tagged 'javascript' sorted by views", p: "blog" },
+        { q: "How many comments does each post have on average?", p: "blog" },
+      ],
+      custom: []
+    };
+
+    let currentPreset = 'ecommerce';
+    let apiCheckInterval = null;
+    let generatedSQL = "";
+
+    // ── DOM Initialisation ──
+    document.addEventListener("DOMContentLoaded", () => {
+      // Setup Preset Handlers
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentPreset = btn.dataset.preset;
+          
+          const schemaEl = document.getElementById('schema-input');
+          schemaEl.value = SCHEMAS[currentPreset];
+          
+          renderExamples();
+          parseSchemaTree();
+        });
+      });
+
+      // API base config change handler
+      document.getElementById('api-base-input').addEventListener('input', () => {
+        checkHealth();
+      });
+
+      // Init values
+      document.getElementById('schema-input').value = SCHEMAS.ecommerce;
+      renderExamples();
+      parseSchemaTree();
+      
+      // Start polling backend health status
+      checkHealth();
+      apiCheckInterval = setInterval(checkHealth, 5000);
+      
+      // Load History
+      renderHistory();
+    });
+
+    // ── API Health Polling ──
+    async function checkHealth() {
+      const apiBase = document.getElementById('api-base-input').value.trim();
+      const statusInd = document.getElementById('status-indicator');
+      const statusText = document.getElementById('status-text');
+      
+      try {
+        const response = await fetch(`${apiBase}/health`, { signal: AbortSignal.timeout(3000) });
+        if (response.ok) {
+          const data = await response.json();
+          statusInd.className = "status-badge connected";
+          statusText.textContent = data.inference_mode === 'local' ? "Connected (Local Mode)" : "Connected (Remote Mode)";
+        } else {
+          statusInd.className = "status-badge disconnected";
+          statusText.textContent = "API Error";
+        }
+      } catch (error) {
+        statusInd.className = "status-badge disconnected";
+        statusText.textContent = "Disconnected";
+      }
+    }
+
+    // ── Helper: SQL Syntax Highlighting ──
+    function highlightSQL(sql) {
+      const keywords = ['SELECT','FROM','WHERE','JOIN','LEFT','RIGHT','INNER','OUTER','ON',
+        'GROUP BY','ORDER BY','HAVING','LIMIT','OFFSET','AS','AND','OR','NOT','IN','BETWEEN',
+        'LIKE','IS','NULL','DISTINCT','COUNT','SUM','AVG','MAX','MIN','COALESCE','CASE',
+        'WHEN','THEN','ELSE','END','INSERT','INTO','VALUES','UPDATE','SET','DELETE','CREATE',
+        'TABLE','INDEX','UNION','ALL','WITH','CTE','EXISTS','RETURNING', 'PRIMARY KEY', 'FOREIGN KEY'];
+
+      let out = sql.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+      // strings
+      out = out.replace(/'[^']*'/g, m => `<span class="str">${m}</span>`);
+      // numbers
+      out = out.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="num">$1</span>');
+      
+      // keywords (sorting desc so multi-word keywords match first)
+      const sorted = [...keywords].sort((a,b) => b.length - a.length);
+      sorted.forEach(kw => {
+        const re = new RegExp(`\\b(${kw})\\b`, 'gi');
+        out = out.replace(re, '<span class="kw">$1</span>');
+      });
+      // comments
+      out = out.replace(/--.*/g, m => `<span class="cmt">${m}</span>`);
+
+      return out;
+    }
+
+    // ── Parse schema tree in sidebar ──
+    function parseSchemaTree() {
+      const schemaText = document.getElementById('schema-input').value.trim();
+      const treeContainer = document.getElementById('explorer-tree');
+      
+      if (!schemaText) {
+        treeContainer.innerHTML = `<p style="color:var(--text-dim); font-size:12px; font-style:italic; padding:8px;">No schema defined.</p>`;
+        return;
+      }
+
+      try {
+        const tables = {};
+        // Normalize line breaks
+        const cleanText = schemaText.replace(/\r\n/g, '\n');
+        
+        // Regex to match CREATE TABLE or TABLE definitions
+        const createTableRegex = /(?:CREATE\s+)?TABLE\s+(\w+)\s*\((.*?)\);?/gsi;
+        let match;
+        
+        while ((match = createTableRegex.exec(cleanText)) !== null) {
+          const tableName = match[1].trim();
+          const colDefs = match[2].trim().split('\n');
+          const cols = [];
+          
+          colDefs.forEach(line => {
+            const cleanLine = line.trim().replace(/,$/, ''); // strip trailing commas
+            if (!cleanLine || cleanLine.toLowerCase().startsWith('primary key') || cleanLine.toLowerCase().startsWith('foreign key') || cleanLine.toLowerCase().startsWith('constraint')) {
+              return;
+            }
+            const parts = cleanLine.split(/\s+/);
+            if (parts.length > 0) {
+              const colName = parts[0].replace(/[`"\[\]]/g, '');
+              let colType = parts.slice(1).join(' ').toUpperCase();
+              
+              let isPk = cleanLine.toUpperCase().includes('PRIMARY KEY');
+              let isFk = cleanLine.toUpperCase().includes('REFERENCES') || cleanLine.toUpperCase().includes('FOREIGN KEY');
+              
+              cols.push({ name: colName, type: colType.split(' ')[0], isPk, isFk });
+            }
+          });
+          tables[tableName] = cols;
+        }
+
+        const tableNames = Object.keys(tables);
+        if (tableNames.length === 0) {
+          // Try alternative parse if CREATE TABLE is not found (flat format)
+          const flatRegex = /TABLE\s+(\w+)\s*\((.*?)\)/gi;
+          let flatMatch;
+          while ((flatMatch = flatRegex.exec(cleanText)) !== null) {
+            const tableName = flatMatch[1].trim();
+            const cols = flatMatch[2].split(',').map(c => {
+              const pts = c.trim().split(/\s+/);
+              return { name: pts[0], type: pts[1] || 'VARCHAR', isPk: false, isFk: false };
+            });
+            tables[tableName] = cols;
+          }
+        }
+
+        const updatedTableNames = Object.keys(tables);
+        if (updatedTableNames.length === 0) {
+          treeContainer.innerHTML = `<p style="color:var(--text-dim); font-size:12px; font-style:italic; padding:8px;">Unable to parse schema. Use standard CREATE TABLE syntax.</p>`;
+          return;
+        }
+
+        treeContainer.innerHTML = updatedTableNames.map(tblName => {
+          const columns = tables[tblName];
+          return `
+            <div class="tree-table-item">
+              <div class="tree-table-header" onclick="toggleTreeItem(this)">${tblName}</div>
+              <div class="tree-columns">
+                ${columns.map(col => `
+                  <div class="tree-column-item">
+                    <span class="tree-column-name">
+                      ${col.isPk ? '<span class="tree-col-key">🔑</span>' : ''}
+                      ${col.isFk ? '<span class="tree-col-key" style="color:var(--primary)">🔗</span>' : ''}
+                      ${col.name}
+                    </span>
+                    <span class="tree-col-type">${col.type}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      } catch (err) {
+        console.error("Schema parse error", err);
+        treeContainer.innerHTML = `<p style="color:var(--text-dim); font-size:12px; font-style:italic; padding:8px;">Error displaying schema.</p>`;
+      }
+    }
+
+    function toggleTreeItem(headerEl) {
+      const colsEl = headerEl.nextElementSibling;
+      if (colsEl.style.display === "none") {
+        colsEl.style.display = "flex";
+      } else {
+        colsEl.style.display = "none";
+      }
+    }
+
+    // ── Try Examples Scenarios ──
+    function renderExamples() {
+      const list = document.getElementById('example-list');
+      const examples = EXAMPLES[currentPreset] || [];
+      if (examples.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-dim); font-size:12px; font-style:italic; padding:8px;">No examples available for custom presets.</p>`;
+        return;
+      }
+      
+      list.innerHTML = examples.map(ex => `
+        <div class="history-item" onclick="useExample('${ex.q.replace(/'/g, "\\'")}')">
+          <div class="history-q">${ex.q}</div>
+        </div>
+      `).join('');
+    }
+
+    function useExample(question) {
+      document.getElementById('question-input').value = question;
+    }
+
+    // ── Save/Render Local History ──
+    function getHistory() {
+      const hist = localStorage.getItem("sql_generator_history");
+      return hist ? JSON.parse(hist) : [];
+    }
+
+    function saveToHistory(q, sql, schema) {
+      const history = getHistory();
+      // Avoid duplicate consecutive entries
+      if (history.length > 0 && history[0].q === q) return;
+      
+      history.unshift({ q, sql, schema, t: Date.now() });
+      if (history.length > 20) history.pop(); // Cap at 20 entries
+      localStorage.setItem("sql_generator_history", JSON.stringify(history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      const history = getHistory();
+      if (history.length === 0) {
+        list.innerHTML = `<p style="color:var(--text-dim); font-size:12px; font-style:italic; padding:8px;">No queries run yet.</p>`;
+        return;
+      }
+      
+      list.innerHTML = history.map((item, index) => `
+        <div class="history-item" onclick="loadHistoryItem(${index})">
+          <div class="history-q">${item.q}</div>
+          <div class="history-sql">${item.sql.substring(0, 50)}...</div>
+        </div>
+      `).join('');
+    }
+
+    function loadHistoryItem(index) {
+      const history = getHistory();
+      const item = history[index];
+      if (!item) return;
+
+      document.getElementById('schema-input').value = item.schema;
+      document.getElementById('question-input').value = item.q;
+      
+      // Update view directly
+      document.getElementById('empty-state').style.display = 'none';
+      document.getElementById('results-wrapper').style.display = 'flex';
+      
+      generatedSQL = item.sql;
+      document.getElementById('sql-output').innerHTML = highlightSQL(item.sql);
+      document.getElementById('explanation-output').textContent = "Restored from history log.";
+      document.getElementById('meta-tags').innerHTML = '<span class="tag tag-blue">RESTORED</span>';
+      
+      // Close sandbox if it was open
+      document.getElementById('sandbox-card').style.display = 'none';
+      document.getElementById('seeded-data-card').style.display = 'none';
+
+      parseSchemaTree();
+    }
+
+    function clearHistory() {
+      localStorage.removeItem("sql_generator_history");
+      renderHistory();
+    }
+
+    // ── Generate SQL Execution ──
+    async function generateSQL() {
+      const schema = document.getElementById('schema-input').value.trim();
+      const question = document.getElementById('question-input').value.trim();
+      const apiBase = document.getElementById('api-base-input').value.trim();
+
+      if (!schema || !question) {
+        alert("Please provide both database schema DDL and your natural language question.");
+        return;
+      }
+
+      const genBtn = document.getElementById('generate-btn');
+      genBtn.disabled = true;
+      
+      document.getElementById('empty-state').style.display = 'none';
+      document.getElementById('results-wrapper').style.display = 'none';
+      document.getElementById('loading-state').style.display = 'flex';
+      
+      // Reset sandbox UI
+      document.getElementById('sandbox-card').style.display = 'none';
+      document.getElementById('seeded-data-card').style.display = 'none';
+      
+      try {
+        const response = await fetch(`${apiBase}/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ schema, question, include_explanation: true })
+        });
+
+        if (!response.ok) {
+          const errData = await response.json();
+          throw new Error(errData.detail || "Server generation failed.");
+        }
+
+        const data = await response.ok ? await response.json() : null;
+        if (!data) throw new Error("Empty response received.");
+
+        // Visualise Result
+        document.getElementById('loading-state').style.display = 'none';
+        document.getElementById('results-wrapper').style.display = 'flex';
+        
+        generatedSQL = data.sql || "";
+        document.getElementById('sql-output').innerHTML = highlightSQL(generatedSQL);
+        document.getElementById('explanation-output').textContent = data.explanation || "No explanation returned.";
+        
+        // Setup Complexity & Types Tags
+        const tagsWrapper = document.getElementById('meta-tags');
+        const compClass = { Simple: 'tag-green', Moderate: 'tag-blue', Complex: 'tag-yellow' }[data.complexity] || 'tag-blue';
+        tagsWrapper.innerHTML = `
+          <span class="tag tag-purple">${data.query_type}</span>
+          <span class="tag ${compClass}">${data.complexity}</span>
+          ${data.tables_used.map(t => `<span class="tag tag-blue">${t}</span>`).join('')}
+        `;
+
+        // Save to History
+        saveToHistory(question, generatedSQL, schema);
+
+      } catch (err) {
+        document.getElementById('loading-state').style.display = 'none';
+        document.getElementById('results-wrapper').style.display = 'flex';
+        document.getElementById('sql-output').innerHTML = `<span style="color:var(--danger)"># Generator Error: ${err.message}</span>`;
+        document.getElementById('explanation-output').textContent = "The server failed to parse the generation request. Ensure the API backend is running.";
+        document.getElementById('meta-tags').innerHTML = '<span class="tag tag-yellow">FAILED</span>';
+      } finally {
+        genBtn.disabled = false;
+      }
+    }
+
+    // ── Run SQL Sandbox Execution ──
+    async function executeSQL() {
+      const schema = document.getElementById('schema-input').value.trim();
+      const apiBase = document.getElementById('api-base-input').value.trim();
+      const runBtn = document.getElementById('run-btn');
+
+      if (!generatedSQL) return;
+      
+      runBtn.textContent = "Running...";
+      runBtn.disabled = true;
+      
+      const sandboxCard = document.getElementById('sandbox-card');
+      const sandboxOutput = document.getElementById('sandbox-output');
+      sandboxCard.style.display = "block";
+      sandboxOutput.innerHTML = `<p style="color:var(--text-muted)">Setting up SQLite Sandbox...</p>`;
+      
+      try {
+        const response = await fetch(`${apiBase}/execute`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ schema, sql: generatedSQL })
+        });
+        
+        if (!response.ok) {
+          throw new Error("Sandbox service unavailable.");
+        }
+        
+        const data = await response.json();
+        
+        if (!data.success) {
+          // Display syntax or compile errors
+          sandboxOutput.innerHTML = `
+            <div class="error-alert">
+              <strong>⚠️ sqlite3 compilation error:</strong><br/>
+              ${data.error}
+            </div>
+          `;
+        } else {
+          // Render results table
+          if (data.columns.length === 0) {
+            sandboxOutput.innerHTML = `<p style="color:var(--success)">Query executed successfully. Result set is empty (0 columns, 0 rows).</p>`;
+          } else {
+            let tableHTML = `
+              <p style="color:var(--success); font-size:12px; margin-bottom:8px;">✔ Executed successfully. Seeded with 5 generated rows.</p>
+              <div class="table-container">
+                <table class="sandbox-table">
+                  <thead>
+                    <tr>
+                      ${data.columns.map(c => `<th>${c}</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${data.rows.map(row => `
+                      <tr>
+                        ${row.map(val => `<td>${val === null ? 'NULL' : val}</td>`).join('')}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `;
+            sandboxOutput.innerHTML = tableHTML;
+          }
+          
+          // Seeded Data Preview
+          renderSeededDataInspect(data.seeded_data);
+        }
+      } catch (err) {
+        sandboxOutput.innerHTML = `
+          <div class="error-alert">
+            <strong>❌ Sandbox service error:</strong><br/>
+            ${err.message}
+          </div>
+        `;
+      } finally {
+        runBtn.innerHTML = "▶ Run Sandbox";
+        runBtn.disabled = false;
+      }
+    }
+
+    // ── Seeded Data Inspector View ──
+    let sandboxSeededData = {};
+    
+    function renderSeededDataInspect(seededData) {
+      sandboxSeededData = seededData;
+      const card = document.getElementById('seeded-data-card');
+      const output = document.getElementById('seeded-data-output');
+      
+      const tables = Object.keys(seededData);
+      if (tables.length === 0) {
+        card.style.display = "none";
+        return;
+      }
+      
+      let html = "";
+      tables.forEach(tbl => {
+        const rows = seededData[tbl];
+        if (rows.length === 0) return;
+        const cols = Object.keys(rows[0]);
+        
+        html += `
+          <div style="margin-bottom: 16px;">
+            <strong style="color: var(--primary); font-size:12px;">Table: ${tbl}</strong>
+            <div class="table-container" style="margin-top: 6px;">
+              <table class="sandbox-table">
+                <thead>
+                  <tr>
+                    ${cols.map(c => `<th>${c}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(row => `
+                    <tr>
+                      ${cols.map(c => `<td>${row[c]}</td>`).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      });
+      
+      output.innerHTML = html;
+    }
+
+    function toggleSandboxSeededData() {
+      const card = document.getElementById('seeded-data-card');
+      const btn = document.getElementById('toggle-sandbox-data-btn');
+      
+      if (card.style.display === "none") {
+        card.style.display = "block";
+        btn.textContent = "Hide Seed Data";
+      } else {
+        card.style.display = "none";
+        btn.textContent = "View Seed Data";
+      }
+    }
+
+    // ── Copy SQL Code Utility ──
+    function copySQL() {
+      if (!generatedSQL) return;
+      navigator.clipboard.writeText(generatedSQL).then(() => {
+        const copyBtn = document.getElementById('copy-btn');
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = "Copy Code"; }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>

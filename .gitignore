@@ -1,0 +1,70 @@
+# Python virtual environments & packages
+.venv/
+venv/
+env/
+ENV/
+bin/
+lib/
+include/
+share/
+pyvenv.cfg
+pip-selfcheck.json
+
+# Python caches and compiled files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+*.gcov
+.hypothesis/
+
+# Large Datasets & Caches
+data/raw/
+data/processed/
+.cache/
+.cache/huggingface/
+
+# Model Checkpoints & Adapters (Large binary files)
+model/checkpoints/
+model/final/
+*.pt
+*.bin
+*.safetensors
+*.pth
+
+# Environment & Sensitive config
+.env
+.env.local
+.env.*.local
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDE & Editor configs
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# SQLite sandbox and local test databases
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Project Logs & Telemetry
+*.log
+wandb/
+.system_generated/

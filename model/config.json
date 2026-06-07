@@ -1,0 +1,37 @@
+{
+  "model": {
+    "base_model_id": "mistralai/Mistral-7B-Instruct-v0.3",
+    "task_type": "CAUSAL_LM",
+    "max_seq_length": 1024
+  },
+  "lora": {
+    "r": 16,
+    "lora_alpha": 32,
+    "target_modules": ["q_proj", "v_proj", "k_proj", "o_proj"],
+    "lora_dropout": 0.05,
+    "bias": "none"
+  },
+  "quantization": {
+    "load_in_4bit": true,
+    "bnb_4bit_compute_dtype": "float16",
+    "bnb_4bit_use_double_quant": true,
+    "bnb_4bit_quant_type": "nf4"
+  },
+  "training": {
+    "num_train_epochs": 3,
+    "per_device_train_batch_size": 4,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 2e-4,
+    "warmup_ratio": 0.05,
+    "lr_scheduler_type": "cosine",
+    "logging_steps": 10,
+    "save_steps": 200,
+    "eval_steps": 200,
+    "output_dir": "./model/checkpoints"
+  },
+  "prompt_template": {
+    "system": "You are an expert SQL query generator. Given a database schema and a natural language question, generate the correct SQL query with a clear explanation.",
+    "input_format": "[SCHEMA]\n{schema}\n\n[QUESTION]\n{question}\n\n[SQL]",
+    "output_format": "{sql}\n\n[EXPLANATION]\n{explanation}"
+  }
+}
