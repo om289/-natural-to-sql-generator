@@ -203,20 +203,19 @@ def parse_remote_response(text: str) -> Dict[str, Any]:
 
 def clean_ddl_statements(schema_ddl: str) -> List[str]:
     """Convert custom TABLE syntax or standard DDL to SQL statements."""
+    raw_statements = schema_ddl.strip().split(";")
     statements = []
-    # If the user input is in 'TABLE name (cols)' format, rewrite it to CREATE TABLE
-    lines = schema_ddl.strip().split("\n")
-    for line in lines:
-        line = line.strip()
-        if not line:
+    for stmt in raw_statements:
+        stmt = stmt.strip()
+        if not stmt:
             continue
-        if line.lower().startswith("table "):
-            # Rewrite TABLE name (cols) -> CREATE TABLE name (cols)
-            line = "CREATE TABLE " + line[6:]
-        # Ensure semicolons
-        if not line.endswith(";"):
-            line += ";"
-        statements.append(line)
+        # Convert custom TABLE shorthand or prefix CREATE TABLE
+        if stmt.lower().startswith("table "):
+            stmt = "CREATE TABLE " + stmt[6:]
+        elif not stmt.lower().startswith("create table ") and re.match(r"^\w+\s*\(", stmt):
+            stmt = "CREATE TABLE " + stmt
+        
+        statements.append(stmt + ";")
     return statements
 
 def parse_tables_and_columns(schema_ddl: str) -> Dict[str, List[Dict[str, str]]]:
